@@ -219,7 +219,7 @@ body > .wdx-ibtn{position:absolute}
   </header>
 
   <a class="order" id="order" href="https://we-drink.online" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>Заказать</a>
-  <p class="rules-link"><a class="wdx-rules-link" href="#rules">Правила акции</a></p>
+  <p class="rules-link" id="club-link"><a href="https://vk.com/club235533882" target="_blank" rel="noopener noreferrer">Мы во ВКонтакте</a></p>
   <p class="day">Напиток дня: <b id="day-name"></b> · сложность&nbsp;<span class="stars" id="day-stars"></span></p>
   <div class="prof"><span id="p-streak"></span><span id="p-coll"></span></div>
   <div class="dots" id="dots" aria-hidden="true"></div>
@@ -873,9 +873,6 @@ body > .wdx-ibtn{position:absolute}
     next = el('button', 'wdx-next', 'Следующий трек'); next.type = 'button'; next.hidden = true;
     next.addEventListener('click', function () { skip(); haptic('select'); });
     card.appendChild(now); card.appendChild(next);
-    var rl = el('button', 'wdx-next', 'Правила акции'); rl.type = 'button';
-    rl.addEventListener('click', function () { closeSettings(); openRules(); });
-    card.appendChild(rl);
     done = el('button', 'wdx-done', 'Готово');
     done.type = 'button';
     done.addEventListener('click', closeSettings);
@@ -949,6 +946,13 @@ body > .wdx-ibtn{position:absolute}
   function tail() {
     return '<div class="ticket-valid">' + esc(VALID) + '</div><div class="ticket-cond">' + esc(COND) + '</div>' +
       '<a class="wdx-rules-link" href="#rules" style="display:inline-block;margin-top:4px;font-size:12px;font-weight:800;color:inherit;text-decoration:underline">Правила акции</a>';
+  }
+  function scoreTitle(s) {
+    s = +s || 0;
+    if (s >= 300) return 'Все 300 очков!';
+    if (s >= 250) return 'Отличная игра';
+    if (s >= 150) return 'Хорошая игра';
+    return 'Попробуй ещё: рука привыкнет';
   }
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function head(k) {
@@ -1287,7 +1291,7 @@ body > .wdx-ibtn{position:absolute}
   window.WDX = {
     init: init, openLink: openLink, theme: setTheme, buzz: buzz, haptic: haptic, previewScore: previewScore,
     pref: pref, openSettings: openSettings, goHall: goHall, inTelegram: inTelegram, inMax: inMax, inVk: inVk,
-    withParams: withParams, setCoded: setCoded, word: word, tail: tail, head: head, openRules: openRules,
+    withParams: withParams, setCoded: setCoded, word: word, tail: tail, head: head, openRules: openRules, scoreTitle: scoreTitle,
     _enc: encWord, attempt: attempt, finish: finish, target: target, platform: platform, srcTag: srcTag, ev: ev,
     PREVIEW_WORD: 'ПРИМЕР',
     hold: function () { if (cfg.shell) shellPost('hold'); else { holdMode = true; stop(); } },
@@ -1338,7 +1342,7 @@ var GAMES = [
   { slug: 'soberi-zakaz', title: 'Собери заказ', line: 'Запомни чек и собери стакан по порядку.', art: 'order' },
   { slug: 'trubochka', title: 'Трубочка', line: 'Тапни, когда печать окажется под трубочкой.', art: 'straw' },
   { slug: 'bashnya-stakanov', title: 'Башня стаканов', line: 'Тапни, когда стакан над башней: ровнее — выше.', art: 'tower' },
-  { slug: 'maska', title: 'Маска WeDrink', line: 'Камера, образ напитка на лице и игра с ингредиентами. Без призов', art: 'mask', free: true }
+  { slug: 'maska', title: 'Маска WeDrink', line: 'Камера, образ напитка на лице и игра с ингредиентами.', art: 'mask', free: true }
 ];
 
 function pickSeason(d) {
@@ -1368,6 +1372,20 @@ try { WDX.init({ base: '', hall: true }); WDX.theme(WINTER); } catch (e) { /* о
     var ok = false;
     try { ok = WDX.openLink(a.getAttribute('href')); } catch (x) { ok = false; }
     if (ok) e.preventDefault();               // обычный браузер: ссылка открывается сама в новой вкладке
+  });
+})();
+
+/* Ссылка «Мы во ВКонтакте» (вместо «Правила акции», Р-1524): внутри VK не показываем — приложение и так открыто из сообщества. */
+(function () {
+  var p = document.getElementById('club-link'), a, vk = false;
+  if (!p) return;
+  try { vk = !!WDX.inVk(); } catch (e) { vk = false; }
+  if (vk) { p.hidden = true; return; }
+  a = p.querySelector('a');
+  a.addEventListener('click', function (e) {
+    var ok = false;
+    try { ok = WDX.openLink(a.getAttribute('href')); } catch (x) { ok = false; }
+    if (ok) e.preventDefault();
   });
 })();
 

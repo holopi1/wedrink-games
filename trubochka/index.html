@@ -1172,9 +1172,6 @@ body > .wdx-ibtn{position:absolute}
     next = el('button', 'wdx-next', 'Следующий трек'); next.type = 'button'; next.hidden = true;
     next.addEventListener('click', function () { skip(); haptic('select'); });
     card.appendChild(now); card.appendChild(next);
-    var rl = el('button', 'wdx-next', 'Правила акции'); rl.type = 'button';
-    rl.addEventListener('click', function () { closeSettings(); openRules(); });
-    card.appendChild(rl);
     done = el('button', 'wdx-done', 'Готово');
     done.type = 'button';
     done.addEventListener('click', closeSettings);
@@ -1248,6 +1245,13 @@ body > .wdx-ibtn{position:absolute}
   function tail() {
     return '<div class="ticket-valid">' + esc(VALID) + '</div><div class="ticket-cond">' + esc(COND) + '</div>' +
       '<a class="wdx-rules-link" href="#rules" style="display:inline-block;margin-top:4px;font-size:12px;font-weight:800;color:inherit;text-decoration:underline">Правила акции</a>';
+  }
+  function scoreTitle(s) {
+    s = +s || 0;
+    if (s >= 300) return 'Все 300 очков!';
+    if (s >= 250) return 'Отличная игра';
+    if (s >= 150) return 'Хорошая игра';
+    return 'Попробуй ещё: рука привыкнет';
   }
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function head(k) {
@@ -1586,7 +1590,7 @@ body > .wdx-ibtn{position:absolute}
   window.WDX = {
     init: init, openLink: openLink, theme: setTheme, buzz: buzz, haptic: haptic, previewScore: previewScore,
     pref: pref, openSettings: openSettings, goHall: goHall, inTelegram: inTelegram, inMax: inMax, inVk: inVk,
-    withParams: withParams, setCoded: setCoded, word: word, tail: tail, head: head, openRules: openRules,
+    withParams: withParams, setCoded: setCoded, word: word, tail: tail, head: head, openRules: openRules, scoreTitle: scoreTitle,
     _enc: encWord, attempt: attempt, finish: finish, target: target, platform: platform, srcTag: srcTag, ev: ev,
     PREVIEW_WORD: 'ПРИМЕР',
     hold: function () { if (cfg.shell) shellPost('hold'); else { holdMode = true; stop(); } },
@@ -1610,8 +1614,8 @@ body > .wdx-ibtn{position:absolute}
      ===================================================================== */
   var SLUG = 'trubochka';
   var MAX_SCORE = 300;          // максимум за попытку: 10 стаканов по 30
-  var PRIZE_TOPPING = 250;      // от этого счёта — топпинг в подарок
-  var PRIZE_DRINK = 300;        // ровно максимум — напиток в подарок
+  var PRIZE_TOPPING = 9999;   // призов нет с 2026-11 (Р-1524, Р-1528): порог недостижим — билета, слова дня и условий нет
+  var PRIZE_DRINK = 9999;   // призов нет с 2026-11 (Р-1524, Р-1528): порог недостижим — билета, слова дня и условий нет
   var ATTEMPTS_PER_DAY = 5;     // попыток в день (счётчик в localStorage; без хранилища лимита нет)
   var COLLECT_MIN = 200;        // напиток дня попадает в коллекцию от этого счёта (в любой игре)
   var IS_PROTOTYPE = true;      // пока слова дня — заглушки, на экранах стоит метка «прототип»
@@ -2143,8 +2147,7 @@ function onWeekWords() { try { refreshTicketWords(); if (el && el.startProto) el
     var left = attemptsLeft(day), note;
     if (total >= PRIZE_DRINK) title = 'Все 300 очков';
     else if (win) title = 'Есть приз';
-    else if (need > 100) title = 'Попробуй ещё: рука привыкнет';
-    else title = 'Почти. До приза не хватило ' + need;
+    else title = WDX.scoreTitle(total);
     el.resTitle.textContent = title;
     el.resTitle.hidden = win;                   // при призе заголовок стоит на самом билете
     el.result.classList.toggle('win', win);
