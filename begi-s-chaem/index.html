@@ -1510,7 +1510,7 @@ body > .wdx-ibtn{position:absolute}
   var MAX_SCORE = 300;         // шкала итога: 0–300
   var PRIZE_TOPPING = 9999;   // призов нет с 2026-11 (Р-1524, Р-1528): порог недостижим — билета, слова дня и условий нет
   var PRIZE_DRINK = 9999;   // призов нет с 2026-11 (Р-1524, Р-1528): порог недостижим — билета, слова дня и условий нет
-  var ATTEMPTS_PER_DAY = 5;    // попыток в день (Р-1258) (счётчик в localStorage; без хранилища лимита нет)
+  var ATTEMPTS_PER_DAY = Infinity;   // без лимита с 2026-11 (Р-1524, Р-1528: призов нет — лимит был нужен только ради приза)
   var COLLECT_MIN = 200;       // напиток дня попадает в коллекцию при таком счёте и выше
   var IS_PROTOTYPE = true;     // пока слова дня — заглушки, на экранах стоит метка «прототип»
 
@@ -1700,7 +1700,7 @@ function onWeekWords() { try { refreshTicketWords(); if (el && el.protoStart) el
     return { date: today, used: num(s.used), best: num(s.best), top: num(s.top) };
   }
   function saveDay(day) { writeKey(STORAGE_KEY, day); }
-  function attemptsLeft(day) { return storageOk ? Math.max(0, ATTEMPTS_PER_DAY - day.used) : -1; }   // -1 = без лимита
+  function attemptsLeft(day) { return -1; }   // -1 = без лимита
 
   // Общий профиль. Читаем весь объект, меняем только свои поля, чужие не трогаем.
   function yesterdayKey(d) { return dateKey(new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1)); }
@@ -2213,9 +2213,7 @@ function onWeekWords() { try { refreshTicketWords(); if (el && el.protoStart) el
     if (attemptsLeft(day) === 0) { showLimit(day); return; }
     applyDrink(now.getDay());
     renderProfile(now);
-    el.startAttempts.textContent = storageOk
-      ? 'Попыток сегодня: ' + attemptsLeft(day) + ' из ' + ATTEMPTS_PER_DAY + (day.best > 0 ? ' · рекорд дня: ' + day.best : '')
-      : 'Попытки не ограничены: браузер не сохраняет счётчик';
+    el.startAttempts.textContent = day.best > 0 ? 'Рекорд дня: ' + day.best : '';
     el.protoStart.hidden = !IS_PROTOTYPE;
     show('start', heroReset);
   }

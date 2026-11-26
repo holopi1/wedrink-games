@@ -1658,7 +1658,7 @@ body > .wdx-ibtn{position:absolute}
   var MAX_SCORE = 300;         // потолок шкалы
   var PRIZE_TOPPING = 9999;   // призов нет с 2026-11 (Р-1524, Р-1528): порог недостижим — билета, слова дня и условий нет
   var PRIZE_DRINK = 9999;   // призов нет с 2026-11 (Р-1524, Р-1528): порог недостижим — билета, слова дня и условий нет
-  var ATTEMPTS_PER_DAY = 5;    // попыток в день (счётчик в localStorage; без хранилища лимита нет)
+  var ATTEMPTS_PER_DAY = Infinity;   // без лимита с 2026-11 (Р-1524, Р-1528: призов нет — лимит был нужен только ради приза)
   var COLLECT_SCORE = 200;     // с этого счёта напиток дня попадает в коллекцию профиля
   var SLUG = 'soberi-zakaz';
   var GAME_KEY = 'wedrink.' + SLUG + '.v2';   // попытки за день и рекорд этой игры
@@ -1984,7 +1984,7 @@ function onWeekWords() { try { refreshTicketWords(); if (elApp) elApp.classList.
     return g;
   }
   function saveGame(g) { memGame = g; if (storageOK) lsSet(GAME_KEY, g); }
-  function attemptsLeft(g) { return storageOK ? Math.max(0, ATTEMPTS_PER_DAY - g.used) : Infinity; }
+  function attemptsLeft(g) { return Infinity; }
 
   /* Общий профиль: читаем целиком, меняем только свои поля, чужие не трогаем. */
   function readProfile() {
@@ -3108,8 +3108,7 @@ function onWeekWords() { try { refreshTicketWords(); if (elApp) elApp.classList.
       html += '<div class="cc' + (pv.got[d] ? ' is-got' : '') + (d === t.dow ? ' is-today' : '') + '"><i>' + SVG_CUP + '</i>' + DAY_SHORT[d] + '</div>';
     }
     $('coll').innerHTML = html;
-    $('start-meta').innerHTML = (left === Infinity ? 'Попытки сегодня не считаются' : 'Попыток на сегодня: <b>' + left + ' из ' + ATTEMPTS_PER_DAY + '</b>') +
-      (g.best > 0 ? ' · Рекорд дня: <b>' + g.best + '</b>' : '');
+    $('start-meta').innerHTML = g.best > 0 ? 'Рекорд дня: <b>' + g.best + '</b>' : '';
     buildHero(day.drink);
     bg.driftT = 0.15; bg.boostT = 1;
     show('s-start');

@@ -1468,7 +1468,7 @@ function render() {
   document.getElementById('dots').innerHTML = html;
   for (i = 0; i < cards.length; i++) {
     c = cards[i];
-    if (c.game.free) { c.left.style.display = 'none'; continue; }          // у маски нет попыток и призов
+    c.left.style.display = 'none'; continue;          // попытки без лимита (Р-1524, Р-1528): счётчика на карточках нет
     n = attemptsLeft(c.game.slug, today);
     if (n < 0) { c.left.textContent = 'Попытки не ограничены'; c.left.className = 'left'; }
     else { c.left.textContent = 'Осталось попыток сегодня: ' + n; c.left.className = n === 0 ? 'left zero' : 'left'; }

@@ -1683,7 +1683,7 @@ body > .wdx-ibtn{position:absolute}
   var MAX_SCORE = 300;          // шкала 0–300: три слоя по 100
   var PRIZE_TOPPING = 9999;   // призов нет с 2026-11 (Р-1524, Р-1528): порог недостижим — билета, слова дня и условий нет
   var PRIZE_DRINK = 9999;   // призов нет с 2026-11 (Р-1524, Р-1528): порог недостижим — билета, слова дня и условий нет
-  var ATTEMPTS_PER_DAY = 5;     // попыток в день (счётчик в localStorage; без хранилища лимита нет)
+  var ATTEMPTS_PER_DAY = Infinity;   // без лимита с 2026-11 (Р-1524, Р-1528: призов нет — лимит был нужен только ради приза)
   var LAYER_MAX = 100;          // максимум очков за слой
   var COLLECT_MIN = 200;        // напиток дня попадает в коллекцию, если набрано столько и больше
 
@@ -2185,7 +2185,7 @@ function onWeekWords() { try { refreshTicketWords(); if (el && el.protoStart) el
     if (stampTimer) { clearInterval(stampTimer); stampTimer = 0; }
     fxKick();
   }
-  function attemptsLeft(day) { return store.ok ? Math.max(0, ATTEMPTS_PER_DAY - day.used) : -1; } // -1 = без лимита
+  function attemptsLeft(day) { return -1; } // -1 = без лимита
 
   // Серия и коллекция из общего профиля: семь кружков-стаканов с понедельника, собранные закрашены
   var CUP_SVG = '<svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12.5"/>' +
@@ -2216,13 +2216,10 @@ function onWeekWords() { try { refreshTicketWords(); if (el && el.protoStart) el
     }
     el.heroPearls.style.display = pearls ? '' : 'none';
     if (WINTER && drink.hot) el.app.classList.add('is-hot'); else el.app.classList.remove('is-hot');
-    el.rule.textContent = 'Зажми — льётся, отпусти — стоп. Три слоя — три черты. ' +
-      WDX.COND;
+    el.rule.textContent = 'Зажми — льётся, отпусти — стоп. Три слоя — три черты.';
     renderProfile(el.profileStart);
     el.startRecord.textContent = day.top > 0 ? 'Твой рекорд: ' + day.top + ' из ' + MAX_SCORE : 'Рекорда пока нет';
-    el.startAttempts.textContent = store.ok
-      ? 'Попыток сегодня: ' + attemptsLeft(day) + ' из ' + ATTEMPTS_PER_DAY
-      : 'Попытки не ограничены: браузер не сохраняет счётчик';
+    el.startAttempts.textContent = '';
     el.protoStart.hidden = !IS_PROTOTYPE;
     show('start');
     el.screens.start.scrollTop = 0;

@@ -1616,7 +1616,7 @@ body > .wdx-ibtn{position:absolute}
   var MAX_SCORE = 300;          // максимум за попытку: 10 стаканов по 30
   var PRIZE_TOPPING = 9999;   // призов нет с 2026-11 (Р-1524, Р-1528): порог недостижим — билета, слова дня и условий нет
   var PRIZE_DRINK = 9999;   // призов нет с 2026-11 (Р-1524, Р-1528): порог недостижим — билета, слова дня и условий нет
-  var ATTEMPTS_PER_DAY = 5;     // попыток в день (счётчик в localStorage; без хранилища лимита нет)
+  var ATTEMPTS_PER_DAY = Infinity;   // без лимита с 2026-11 (Р-1524, Р-1528: призов нет — лимит был нужен только ради приза)
   var COLLECT_MIN = 200;        // напиток дня попадает в коллекцию от этого счёта (в любой игре)
   var IS_PROTOTYPE = true;      // пока слова дня — заглушки, на экранах стоит метка «прототип»
 
@@ -1989,7 +1989,7 @@ function onWeekWords() { try { refreshTicketWords(); if (el && el.startProto) el
     return { day: NOW.key, used: num(s.used), best: num(s.best), top: num(s.top) };
   }
   function saveDay(day) { store.set(GAME_KEY, day); }
-  function attemptsLeft(day) { return store.ok ? Math.max(0, ATTEMPTS_PER_DAY - day.used) : -1; }   // -1 — без лимита
+  function attemptsLeft(day) { return -1; }   // -1 — без лимита
 
   /* Общий профиль WeDrink (один на все игры): { streak, lastDay, collection: { '<день 0-6>': счёт } }.
      Читаем объект целиком прямо перед записью, меняем только свои поля, чужие не трогаем. */
@@ -2118,9 +2118,7 @@ function onWeekWords() { try { refreshTicketWords(); if (el && el.startProto) el
         '<ellipse cx="10" cy="5" rx="7.6" ry="2.6"/></svg><span>' + DOW_SHORT[d] + '</span></div>';
     }
     el.cups7.innerHTML = html;
-    meta = left < 0 ? 'Попытки без лимита: хранилище недоступно'
-      : 'Попыток сегодня: <b>' + left + ' из ' + ATTEMPTS_PER_DAY + '</b>';
-    if (day.best > 0) meta += ' · рекорд дня: <b>' + day.best + '</b>';
+    meta = day.best > 0 ? 'Рекорд дня: <b>' + day.best + '</b>' : '';
     el.startMeta.innerHTML = meta;
     el.startProto.hidden = !IS_PROTOTYPE;
   }

@@ -1611,7 +1611,7 @@ body > .wdx-ibtn{position:absolute}
 var MAX_SCORE = 300;       // максимум шкалы
 var PRIZE_TOPPING = 9999;   // призов нет с 2026-11 (Р-1524, Р-1528): порог недостижим — билета, слова дня и условий нет
 var PRIZE_DRINK = 9999;   // призов нет с 2026-11 (Р-1524, Р-1528): порог недостижим — билета, слова дня и условий нет
-var ATTEMPTS_PER_DAY = 5;  // попыток в день
+var ATTEMPTS_PER_DAY = Infinity;   // без лимита с 2026-11 (Р-1524, Р-1528: призов нет — лимит был нужен только ради приза)
 var COLLECT_AT = 200;      // напиток дня «собран» в общем профиле от 200 очков
 var IS_PROTOTYPE = true;   // пока слова дня — заглушки, на призовом экране стоит метка «прототип»
 /* Слова дня для кассы: индекс — день недели (Date.getDay(), 0 — воскресенье). */
@@ -1861,7 +1861,7 @@ function gameState(now) {
   return o;
 }
 function saveGameState(o) { if (storageOK) writeJSON(KEY_GAME, o); else memState = o; }
-function attemptsLeft(o) { return storageOK ? Math.max(0, ATTEMPTS_PER_DAY - o.used) : Infinity; }
+function attemptsLeft(o) { return Infinity; }
 
 /* Общий профиль: читаем весь объект, меняем только свои поля, чужие не трогаем. */
 function readProfile() { return storageOK ? (readJSON(KEY_PROFILE) || {}) : memProfile; }
