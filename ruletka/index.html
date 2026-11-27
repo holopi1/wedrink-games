@@ -9,7 +9,7 @@
 <!--
   «Рулетка вкуса» (Р-1534, затравка Г, Том 3 §9.3). Колесо выбирает напиток и показывает карточку «Мне выпало…».
   Призов, очков и выигрышей нет (Р-1528): это подсказка выбора, а не розыгрыш.
-  Список напитков — массив DRINKS ниже; до списка кассы стоят заглушки. Ссылка «Заказать» — ORDER_URL (метку источника даёт штаб).
+  Список напитков — массив DRINKS ниже (касса через штаб, 27.11). Ссылка «Заказать» — ORDER_URL с меткой источника от штаба. Цены на карточке нет.
   Внутри VK кнопка «Заказать» скрыта, как в зале игр.
 -->
 <style>
@@ -122,17 +122,19 @@ h1{margin:6px 0 4px;font-size:30px;line-height:1.1;font-weight:900;letter-spacin
 (function () {
   'use strict';
   /* ===== Данные: заменить по списку кассы (название, объём, цена — по желанию, описание — по желанию). stub: true — заглушка. ===== */
+  /* Список — касса через штаб, 27.11 (продажи 20–26.11); точные названия позиций касса сверит перед выкладкой.
+     wheel — подпись на колесе (одна-две строки), name — полное название на карточке. Цену не показываем: страница постоянная, цена меняется (штаб, 27.11). */
   var DRINKS = [
-    { name: 'Напиток 1', volume: '— мл', price: '', desc: '', stub: true },
-    { name: 'Напиток 2', volume: '— мл', price: '', desc: '', stub: true },
-    { name: 'Напиток 3', volume: '— мл', price: '', desc: '', stub: true },
-    { name: 'Напиток 4', volume: '— мл', price: '', desc: '', stub: true },
-    { name: 'Напиток 5', volume: '— мл', price: '', desc: '', stub: true },
-    { name: 'Напиток 6', volume: '— мл', price: '', desc: '', stub: true },
-    { name: 'Напиток 7', volume: '— мл', price: '', desc: '', stub: true },
-    { name: 'Напиток 8', volume: '— мл', price: '', desc: '', stub: true }
+    { name: 'Молочный чай с тапиокой', wheel: ['С тапиокой'], volume: '500 мл' },
+    { name: 'Классический молочный чай', wheel: ['Классический'], volume: '700 мл' },
+    { name: 'Молочный чай с кокосом', wheel: ['С кокосом'], volume: '500 мл' },
+    { name: 'Oreo молочный чай', wheel: ['Oreo'], volume: '500 мл' },
+    { name: '«Двойная маракуйя»', wheel: ['Двойная', 'маракуйя'], volume: '700 мл' },
+    { name: 'Малина-апельсин', wheel: ['Малина-', 'апельсин'], volume: '700 мл' },
+    { name: '«Шесть виноградин»', wheel: ['Шесть', 'виноградин'], volume: '500 мл' },
+    { name: 'Клубничный милкшейк', wheel: ['Клубничный', 'милкшейк'], volume: '500 мл' }
   ];
-  var ORDER_URL = 'https://we-drink.online';   // заглушка: ссылку с меткой источника даёт штаб
+  var ORDER_URL = 'https://we-drink.online/?utm_source=games&utm_medium=ruletka&utm_campaign=znatok-2026-12';   // метка — штаб, 27.11
   var SPIN_MS = 4200;
 
   var SEG = [ // цвет сектора / цвет подписи — по кругу
@@ -182,9 +184,14 @@ h1{margin:6px 0 4px;font-size:30px;line-height:1.1;font-weight:900;letter-spacin
         fill: c[0], stroke: '#fff', 'stroke-width': 2 }, wheel);
       mid = a0 + step / 2;
       g = el('g', { transform: 'rotate(' + mid + ')' }, wheel);
-      t = el('text', { x: 0, y: -R + 14, fill: c[1], 'font-size': n > 10 ? 11 : 12.5, 'font-weight': 800, 'text-anchor': 'start',
-        'dominant-baseline': 'middle', transform: 'rotate(90 0 ' + (-R + 14) + ')', 'font-family': 'system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif' }, g);
-      t.textContent = short(DRINKS[i].name, 12);   // полное название — на карточке
+      t = el('text', { x: 0, y: -R + 10, fill: c[1], 'font-size': n > 10 ? 11 : 12.5, 'font-weight': 800, 'text-anchor': 'start',
+        'dominant-baseline': 'middle', transform: 'rotate(90 0 ' + (-R + 10) + ')', 'font-family': 'system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif' }, g);
+      t.setAttribute('data-name', DRINKS[i].name);
+      (DRINKS[i].wheel || [short(DRINKS[i].name, 12)]).forEach(function (line, j, all) {   // полное название — на карточке
+        var s = el('tspan', { x: 0, dy: j ? '1.15em' : (all.length > 1 ? '-0.55em' : '0') }, t);
+        if (line.length > 10) s.setAttribute('font-size', '11.5');          // длинное слово не заходит под центр колеса
+        s.textContent = short(line, 12);
+      });
     }
   }
 
@@ -197,7 +204,6 @@ h1{margin:6px 0 4px;font-size:30px;line-height:1.1;font-weight:900;letter-spacin
 
   function show(i) {
     var d = DRINKS[i], meta = d.volume ? 'Объём: <b>' + esc(d.volume) + '</b>' : '';
-    if (d.price) meta += (meta ? ' · ' : '') + '<b>' + esc(d.price) + '</b>';
     document.getElementById('r-name').textContent = d.name;
     document.getElementById('r-meta').innerHTML = meta;
     document.getElementById('r-desc').textContent = d.desc || '';
