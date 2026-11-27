@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1B8F8E">
+<title>Рулетка вкуса — WeDrink</title>
+<link rel="icon" href="../assets/icon-96.webp">
+<!--
+  «Рулетка вкуса» (Р-1534, затравка Г, Том 3 §9.3). Колесо выбирает напиток и показывает карточку «Мне выпало…».
+  Призов, очков и выигрышей нет (Р-1528): это подсказка выбора, а не розыгрыш.
+  Список напитков — массив DRINKS ниже; до списка кассы стоят заглушки. Ссылка «Заказать» — ORDER_URL (метку источника даёт штаб).
+  Внутри VK кнопка «Заказать» скрыта, как в зале игр.
+-->
+<style>
+:root{
+  --teal:#1B8F8E; --teal-dark:#156F6E; --red:#DC223C; --red-dark:#A5192D; --cream:#FBF7EC; --ink:#1E2B2E; --mint:#8FE3DC;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;overflow-x:hidden}
+[hidden]{display:none!important}
+body{
+  min-height:100vh;min-height:100dvh;font-family:var(--font);color:#fff;overflow-x:hidden;
+  background:
+    radial-gradient(circle at 15% 10%,rgba(255,255,255,.08) 0 2px,transparent 3px) 0 0/36px 36px,
+    radial-gradient(520px 340px at 50% 42%,rgba(143,227,220,.22),transparent 70%),
+    linear-gradient(180deg,#1B8F8E 0%,#167D7C 60%,#12696A 100%);
+  -webkit-user-select:none;user-select:none;
+}
+.wrap{max-width:440px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top,0px)) 16px calc(20px + env(safe-area-inset-bottom,0px));
+  min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center}
+.top{width:100%;display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:600}
+.top a{color:#fff;text-decoration:none;opacity:.92;padding:8px 2px;min-height:44px;display:inline-flex;align-items:center}
+.top a:focus-visible,.btn:focus-visible{outline:3px solid #FFD45C;outline-offset:3px;border-radius:10px}
+h1{margin:6px 0 4px;font-size:30px;line-height:1.1;font-weight:900;letter-spacing:-.01em;text-align:center}
+.lead{font-size:16px;line-height:1.35;text-align:center;opacity:.95;max-width:320px}
+.stage{position:relative;width:min(86vw,340px);aspect-ratio:1;margin:18px 0 14px}
+.pointer{position:absolute;left:50%;top:-10px;width:34px;height:40px;transform:translateX(-50%);z-index:3;filter:drop-shadow(0 3px 2px rgba(0,0,0,.25))}
+#wheel{width:100%;height:100%;display:block;border-radius:50%;
+  box-shadow:0 0 0 8px #fff,0 0 0 12px rgba(30,43,46,.18),0 14px 28px rgba(0,0,0,.28);
+  overflow:hidden}
+#rot{transform-box:fill-box;transform-origin:50% 50%;will-change:transform}   /* крутится группа внутри svg: повёрнутый svg расширял страницу на телефоне */
+.hub{position:absolute;left:50%;top:50%;width:26%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:#fff;
+  box-shadow:0 3px 8px rgba(0,0,0,.25),inset 0 0 0 4px var(--red);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.hub img{width:86%;height:86%;object-fit:contain}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;max-width:340px;min-height:56px;border:0;border-radius:18px;
+  font:800 19px/1.1 var(--font);cursor:pointer;text-decoration:none;transition:transform .08s}
+.btn:active{transform:translateY(3px)}
+.btn-spin{background:var(--red);color:#fff;box-shadow:0 5px 0 var(--red-dark)}
+.btn-spin:active{box-shadow:0 2px 0 var(--red-dark)}
+.btn-spin[disabled]{opacity:.75;cursor:default}
+.note{margin-top:12px;font-size:13px;line-height:1.35;text-align:center;opacity:.85;max-width:320px}
+.guide{margin-top:auto;padding-top:14px;font-size:15px;font-weight:700}
+.guide a{color:#fff;display:inline-flex;align-items:center;min-height:44px}
+/* карточка «Мне выпало…» */
+.sheet{position:fixed;inset:0;z-index:10;display:flex;align-items:flex-end;overflow-y:auto;justify-content:center;background:rgba(18,42,44,.55);
+  opacity:0;pointer-events:none;transition:opacity .2s}
+.sheet.open{opacity:1;pointer-events:auto}
+.card{width:100%;max-width:440px;background:var(--cream);color:var(--ink);border-radius:26px 26px 0 0;
+  padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));margin-top:auto;transform:translateY(24px);transition:transform .25s ease-out;text-align:center;position:relative}
+.sheet.open .card{transform:none}
+.card .kicker{font-size:15px;font-weight:700;color:var(--teal-dark);letter-spacing:.02em}
+.card .cup{flex:0 0 64px;width:64px;height:64px;border-radius:50%;background:var(--sw,#1B8F8E);display:flex;align-items:center;justify-content:center;
+  box-shadow:inset 0 0 0 5px rgba(255,255,255,.7)}
+.card .cup svg{width:34px;height:34px}
+.card .res{display:flex;align-items:center;gap:14px;text-align:left;margin:12px 0 0}
+.card .name{font-size:25px;line-height:1.12;font-weight:900;margin:0 0 4px}
+.card .meta{font-size:16px;color:#3E4E50}
+.card .meta b{color:var(--ink)}
+.card .desc{font-size:15px;line-height:1.4;color:#3E4E50;margin:8px auto 0;max-width:330px}
+.card .stub{display:inline-block;margin-top:8px;padding:3px 8px;border-radius:8px;background:#FFE8A8;color:#6B4E00;font-size:12px;font-weight:700}
+.card .btns{display:flex;gap:10px;margin-top:16px}
+.card .btns .btn{min-height:54px;font-size:17px}
+.card .btns .btn-order{flex:1.3}
+.card .btns .btn-again{flex:1}
+.btn-order{background:var(--red);color:#fff;box-shadow:0 5px 0 var(--red-dark)}
+.btn-again{background:#fff;color:var(--teal-dark);box-shadow:inset 0 0 0 2.5px var(--teal),0 4px 0 rgba(21,111,110,.3);min-height:50px;font-size:17px}
+.btn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.sheet,.card{transition:none}}
+@media (min-height:760px){.stage{margin:26px 0 22px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="top">
+    <a href="../index.html">← Все игры</a>
+    <a href="../gid/index.html">Гид знатока</a>
+  </nav>
+  <h1>Рулетка вкуса</h1>
+  <p class="lead">Не знаешь, что взять? Крути колесо — оно выберет вкус за тебя.</p>
+
+  <div class="stage">
+    <svg class="pointer" viewBox="0 0 34 40" aria-hidden="true"><path d="M17 38 3 6a3 3 0 0 1 2.8-4h22.4A3 3 0 0 1 31 6z" fill="#DC223C" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg>
+    <svg id="wheel" viewBox="-160 -160 320 320" role="img" aria-label="Колесо с напитками"><g id="rot"></g></svg>
+    <div class="hub"><img src="../assets/mascot-256.webp" alt="" width="80" height="80"></div>
+  </div>
+
+  <button class="btn btn-spin" id="spin" type="button">Крутить</button>
+  <p class="note">Это подсказка, а не розыгрыш: призов и очков здесь нет.</p>
+  <p class="guide"><a href="../gid/index.html">Гид знатока: как пьют бабл-ти в Азии →</a></p>
+</div>
+
+<div class="sheet" id="sheet" aria-hidden="true">
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="r-name">
+    <div class="kicker">Мне выпало…</div>
+    <div class="res"><div class="cup" id="r-cup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12l-1.3 12.2A2 2 0 0 1 14.7 21H9.3a2 2 0 0 1-2-1.8L6 7z" fill="#fff"/><path d="M5 7h14M13 7l2-5" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="10" cy="17" r="1.2" fill="#3A2420"/><circle cx="13.5" cy="17.6" r="1.2" fill="#3A2420"/><circle cx="11.8" cy="15" r="1.2" fill="#3A2420"/></svg></div>
+    <div><div class="name" id="r-name"></div>
+    <div class="meta" id="r-meta"></div></div></div>
+    <p class="desc" id="r-desc"></p>
+    <span class="stub" id="r-stub" hidden>заглушка: название и объём даст касса</span>
+    <div class="btns">
+      <a class="btn btn-order" id="order" href="#" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>Заказать</a>
+      <button class="btn btn-again" id="again" type="button">Ещё раз</button>
+    </div>
+  </div>
+</div>
+<div class="sr" aria-live="polite" id="live"></div>
+
+<script>
+(function () {
+  'use strict';
+  /* ===== Данные: заменить по списку кассы (название, объём, цена — по желанию, описание — по желанию). stub: true — заглушка. ===== */
+  var DRINKS = [
+    { name: 'Напиток 1', volume: '— мл', price: '', desc: '', stub: true },
+    { name: 'Напиток 2', volume: '— мл', price: '', desc: '', stub: true },
+    { name: 'Напиток 3', volume: '— мл', price: '', desc: '', stub: true },
+    { name: 'Напиток 4', volume: '— мл', price: '', desc: '', stub: true },
+    { name: 'Напиток 5', volume: '— мл', price: '', desc: '', stub: true },
+    { name: 'Напиток 6', volume: '— мл', price: '', desc: '', stub: true },
+    { name: 'Напиток 7', volume: '— мл', price: '', desc: '', stub: true },
+    { name: 'Напиток 8', volume: '— мл', price: '', desc: '', stub: true }
+  ];
+  var ORDER_URL = 'https://we-drink.online';   // заглушка: ссылку с меткой источника даёт штаб
+  var SPIN_MS = 4200;
+
+  var SEG = [ // цвет сектора / цвет подписи — по кругу
+    ['#DC223C', '#FFFFFF'], ['#FBF7EC', '#1E2B2E'], ['#156F6E', '#FFFFFF'], ['#8FE3DC', '#1E2B2E']
+  ];
+  var NS = 'http://www.w3.org/2000/svg';
+  var wheel = document.getElementById('rot');
+  var spinBtn = document.getElementById('spin');
+  var sheet = document.getElementById('sheet');
+  var orderA = document.getElementById('order');
+  var live = document.getElementById('live');
+  var n = DRINKS.length, step = 360 / n, rot = 0, busy = false, last = -1;
+
+  var reduced = false;
+  try { reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { reduced = false; }
+
+  /* Внутри VK внешние ссылки запрещены правилами для игр — «Заказать» не показываем (как в зале). Признак VK — параметры запуска. */
+  function inVk() {
+    var q = '';
+    try { q = String(location.search || '') + '&' + String(sessionStorage.getItem('wedrink.lp') || ''); } catch (e) { q = String(location.search || ''); }
+    return /[?&]vk_app_id=/.test(q) || (/[?&]sign=/.test(q) && /[?&]vk_/.test(q));
+  }
+  var VK = inVk();
+  if (VK) orderA.hidden = true; else orderA.href = ORDER_URL;
+  orderA.addEventListener('click', function (e) {
+    try {
+      var tg = window.Telegram && window.Telegram.WebApp;
+      if (tg && typeof tg.openLink === 'function') { tg.openLink(orderA.href); e.preventDefault(); }
+    } catch (x) { /* обычный браузер: ссылка открывается сама */ }
+  });
+
+  function el(tag, attrs, parent) {
+    var e = document.createElementNS(NS, tag), k;
+    for (k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function pt(r, deg) { var a = (deg - 90) * Math.PI / 180; return [r * Math.cos(a), r * Math.sin(a)]; }
+  function short(s, max) { s = String(s); return s.length > max ? s.slice(0, max - 1) + '…' : s; }
+
+  function draw() {
+    var R = 150, i, a0, a1, p0, p1, c, g, t, mid, large;
+    for (i = 0; i < n; i++) {
+      a0 = i * step; a1 = a0 + step; p0 = pt(R, a0); p1 = pt(R, a1); large = step > 180 ? 1 : 0;
+      c = SEG[(n % 4 === 1 && i === n - 1) ? 2 : i % 4];          // соседние секторы разного цвета и при нечётном n
+      el('path', { d: 'M0 0L' + p0[0].toFixed(2) + ' ' + p0[1].toFixed(2) + 'A' + R + ' ' + R + ' 0 ' + large + ' 1 ' + p1[0].toFixed(2) + ' ' + p1[1].toFixed(2) + 'Z',
+        fill: c[0], stroke: '#fff', 'stroke-width': 2 }, wheel);
+      mid = a0 + step / 2;
+      g = el('g', { transform: 'rotate(' + mid + ')' }, wheel);
+      t = el('text', { x: 0, y: -R + 14, fill: c[1], 'font-size': n > 10 ? 11 : 12.5, 'font-weight': 800, 'text-anchor': 'start',
+        'dominant-baseline': 'middle', transform: 'rotate(90 0 ' + (-R + 14) + ')', 'font-family': 'system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif' }, g);
+      t.textContent = short(DRINKS[i].name, 12);   // полное название — на карточке
+    }
+  }
+
+  function pick() {
+    var i;
+    if (n < 2) return 0;
+    do { i = Math.floor(Math.random() * n); } while (i === last);   // подряд один и тот же не выпадает
+    return i;
+  }
+
+  function show(i) {
+    var d = DRINKS[i], meta = d.volume ? 'Объём: <b>' + esc(d.volume) + '</b>' : '';
+    if (d.price) meta += (meta ? ' · ' : '') + '<b>' + esc(d.price) + '</b>';
+    document.getElementById('r-name').textContent = d.name;
+    document.getElementById('r-meta').innerHTML = meta;
+    document.getElementById('r-desc').textContent = d.desc || '';
+    document.getElementById('r-desc').hidden = !d.desc;
+    document.getElementById('r-stub').hidden = !d.stub;
+    document.getElementById('r-cup').style.setProperty('--sw', SEG[i % 4][0] === '#FBF7EC' ? '#1B8F8E' : SEG[i % 4][0]);
+    sheet.classList.add('open'); sheet.setAttribute('aria-hidden', 'false');
+    live.textContent = 'Мне выпало: ' + d.name + (d.volume ? ', ' + d.volume : '');
+    setTimeout(function () { try { document.getElementById('again').focus({ preventScroll: true }); } catch (e) {} }, 60);
+  }
+  function hide() { sheet.classList.remove('open'); sheet.setAttribute('aria-hidden', 'true'); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  function spin() {
+    if (busy) return;
+    var i = pick(), ms = reduced ? 600 : SPIN_MS, jitter = (Math.random() - 0.5) * step * 0.5;
+    var target = (360 - (i + 0.5) * step + jitter) % 360; if (target < 0) target += 360;
+    var cur = ((rot % 360) + 360) % 360, delta = target - cur; if (delta < 0) delta += 360;
+    rot += delta + (reduced ? 360 : 360 * 5);
+    busy = true; last = i; hide();
+    spinBtn.disabled = true; spinBtn.textContent = 'Крутится…';
+    wheel.style.transition = 'transform ' + ms + 'ms cubic-bezier(.15,.7,.1,1)';
+    wheel.style.transform = 'rotate(' + rot + 'deg)';
+    setTimeout(function () {
+      busy = false; spinBtn.disabled = false; spinBtn.textContent = 'Крутить ещё раз';
+      try { if (navigator.vibrate) navigator.vibrate(30); } catch (e) {}
+      show(i);
+    }, ms + 80);
+  }
+
+  draw();
+  spinBtn.addEventListener('click', spin);
+  document.getElementById('again').addEventListener('click', function () { hide(); setTimeout(spin, 180); });
+  sheet.addEventListener('click', function (e) { if (e.target === sheet) hide(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hide(); });
+
+  /* Просмотр без вращения: ?preview=N — сразу карточка напитка N (1…n), для снимков и проверки. */
+  var m = /[?&]preview=(\d+)/.exec(location.search);
+  if (m) { var k = Math.max(1, Math.min(n, +m[1])) - 1; rot = 360 - (k + 0.5) * step; wheel.style.transform = 'rotate(' + rot + 'deg)'; last = k; show(k); }
+})();
+</script>
+</body>
+</html>
