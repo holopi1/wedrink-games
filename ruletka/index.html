@@ -122,16 +122,16 @@ h1{margin:6px 0 4px;font-size:30px;line-height:1.1;font-weight:900;letter-spacin
 (function () {
   'use strict';
   /* ===== Данные: заменить по списку кассы (название, объём, цена — по желанию, описание — по желанию). stub: true — заглушка. ===== */
-  /* Список — касса через штаб, 27.11 (продажи 20–26.11); точные названия позиций касса сверит перед выкладкой.
+  /* Список — касса через штаб, 27.11 (продажи 20–26.11); name — точные названия позиций кассы (27.11).
      wheel — подпись на колесе (одна-две строки), name — полное название на карточке. Цену не показываем: страница постоянная, цена меняется (штаб, 27.11). */
   var DRINKS = [
     { name: 'Молочный чай с тапиокой', wheel: ['С тапиокой'], volume: '500 мл' },
     { name: 'Классический молочный чай', wheel: ['Классический'], volume: '700 мл' },
     { name: 'Молочный чай с кокосом', wheel: ['С кокосом'], volume: '500 мл' },
     { name: 'Oreo молочный чай', wheel: ['Oreo'], volume: '500 мл' },
-    { name: '«Двойная маракуйя»', wheel: ['Двойная', 'маракуйя'], volume: '700 мл' },
-    { name: 'Малина-апельсин', wheel: ['Малина-', 'апельсин'], volume: '700 мл' },
-    { name: '«Шесть виноградин»', wheel: ['Шесть', 'виноградин'], volume: '500 мл' },
+    { name: 'Коктейль «Двойная маракуйя»', wheel: ['Двойная', 'маракуйя'], volume: '700 мл' },
+    { name: 'Малина-апельсиновый чай', wheel: ['Малина-', 'апельсин'], volume: '700 мл' },
+    { name: 'Чай «Шесть виноградин»', wheel: ['Шесть', 'виноградин'], volume: '500 мл' },
     { name: 'Клубничный милкшейк', wheel: ['Клубничный', 'милкшейк'], volume: '500 мл' }
   ];
   var ORDER_URL = 'https://we-drink.online/?utm_source=games&utm_medium=ruletka&utm_campaign=znatok-2026-12';   // метка — штаб, 27.11
@@ -202,7 +202,7 @@ h1{margin:6px 0 4px;font-size:30px;line-height:1.1;font-weight:900;letter-spacin
     return i;
   }
 
-  function show(i) {
+  function show(i, quiet) {
     var d = DRINKS[i], meta = d.volume ? 'Объём: <b>' + esc(d.volume) + '</b>' : '';
     document.getElementById('r-name').textContent = d.name;
     document.getElementById('r-meta').innerHTML = meta;
@@ -212,7 +212,7 @@ h1{margin:6px 0 4px;font-size:30px;line-height:1.1;font-weight:900;letter-spacin
     document.getElementById('r-cup').style.setProperty('--sw', SEG[i % 4][0] === '#FBF7EC' ? '#1B8F8E' : SEG[i % 4][0]);
     sheet.classList.add('open'); sheet.setAttribute('aria-hidden', 'false');
     live.textContent = 'Мне выпало: ' + d.name + (d.volume ? ', ' + d.volume : '');
-    setTimeout(function () { try { document.getElementById('again').focus({ preventScroll: true }); } catch (e) {} }, 60);
+    if (!quiet) setTimeout(function () { try { document.getElementById('again').focus({ preventScroll: true }); } catch (e) {} }, 60);
   }
   function hide() { sheet.classList.remove('open'); sheet.setAttribute('aria-hidden', 'true'); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -242,7 +242,7 @@ h1{margin:6px 0 4px;font-size:30px;line-height:1.1;font-weight:900;letter-spacin
 
   /* Просмотр без вращения: ?preview=N — сразу карточка напитка N (1…n), для снимков и проверки. */
   var m = /[?&]preview=(\d+)/.exec(location.search);
-  if (m) { var k = Math.max(1, Math.min(n, +m[1])) - 1; rot = 360 - (k + 0.5) * step; wheel.style.transform = 'rotate(' + rot + 'deg)'; last = k; show(k); }
+  if (m) { var k = Math.max(1, Math.min(n, +m[1])) - 1; rot = 360 - (k + 0.5) * step; wheel.style.transform = 'rotate(' + rot + 'deg)'; last = k; show(k, true); }
 })();
 </script>
 </body>
