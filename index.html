@@ -220,6 +220,7 @@ body > .wdx-ibtn{position:absolute}
 
   <a class="order" id="order" href="https://we-drink.online" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>Заказать</a>
   <p class="rules-link" id="club-link"><a href="https://vk.com/club235533882" target="_blank" rel="noopener noreferrer">Мы во ВКонтакте</a></p>
+  <p class="rules-link" id="extra-links"><a href="ruletka/index.html">Рулетка вкуса</a> · <a href="gid/index.html">Гид знатока</a></p>
   <p class="day">Напиток дня: <b id="day-name"></b> · сложность&nbsp;<span class="stars" id="day-stars"></span></p>
   <div class="prof"><span id="p-streak"></span><span id="p-coll"></span></div>
   <div class="dots" id="dots" aria-hidden="true"></div>
@@ -1387,6 +1388,14 @@ try { WDX.init({ base: '', hall: true }); WDX.theme(WINTER); } catch (e) { /* о
     try { ok = WDX.openLink(a.getAttribute('href')); } catch (x) { ok = false; }
     if (ok) e.preventDefault();
   });
+})();
+
+/* Ссылки «Рулетка вкуса · Гид знатока» (Р-1641; Ислам 02.12, «2б»): только на сайте, внутри VK скрыты до ответа модератора. */
+(function () {
+  var p = document.getElementById('extra-links'), vk = false;
+  if (!p) return;
+  try { vk = !!WDX.inVk(); } catch (e) { vk = false; }
+  if (vk) p.hidden = true;
 })();
 
 /* ===== Хранилище: только чтение, всё в try/catch ===== */
